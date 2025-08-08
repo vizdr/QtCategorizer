@@ -1,0 +1,5 @@
+<RCC>
+    <qresource prefix="/Categorizer">
+        <file>IconSSKAsmall.ico</file>
+    </qresource>
+</RCC>

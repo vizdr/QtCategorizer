@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>QtClassifcatorSSKAClass</class>
+ <widget class="QMainWindow" name="QtClassifcatorSSKAClass">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>513</width>
+    <height>533</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>QtClassifcatorSSKA</string>
+  </property>
+  <property name="windowIcon">
+   <iconset>
+    <normaloff>:/QtClassifcatorSSKA/IconSSKAsmall.ico</normaloff>:/QtClassifcatorSSKA/IconSSKAsmall.ico</iconset>
+  </property>
+  <widget class="QWidget" name="centralWidget">
+   <layout class="QVBoxLayout" name="verticalLayout_3">
+    <item>
+     <layout class="QHBoxLayout" name="horizontalLayout">
+      <item>
+       <widget class="QTreeView" name="treeView1"/>
+      </item>
+     </layout>
+    </item>
+    <item>
+     <widget class="QPushButton" name="pushButton_AddNewCategory">
+      <property name="text">
+       <string>Add or Edit category</string>
+      </property>
+     </widget>
+    </item>
+    <item>
+     <widget class="QPushButton" name="pushButton_SaveEdited">
+      <property name="text">
+       <string>Export to CSV File</string>
+      </property>
+     </widget>
+    </item>
+   </layout>
+  </widget>
+  <widget class="QStatusBar" name="statusBar"/>
+ </widget>
+ <layoutdefault spacing="6" margin="11"/>
+ <resources>
+  <include location="QtClassifierSSKA.qrc"/>
+ </resources>
+ <connections/>
+</ui>
