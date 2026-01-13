@@ -24,8 +24,8 @@ signals:
     void notifyEnter();
 
 public slots:
-    void ReactOnCurrent(const QModelIndex&, const QModelIndex&);
-    void ReactOnActivated(const QModelIndex&);
+    void ReactOnCurrent(const QModelIndex& current, const QModelIndex& previous);
+    void ReactOnActivated(const QModelIndex& index);
     void OnEnterPressed();
     void OnDataChanged(const QModelIndex& start, const QModelIndex& end);   
 

@@ -35,14 +35,14 @@ bool QtCsvFileReader::FeedDataModels()
         while (!in.atEnd())
         {
             QString line = in.readLine();
-            QList<QString> keywords{"", "", ""};
+            QList<QString> keywords{ "", "", "" };
 
             // consider that the line separated by semicolons into columns
-            QList<QString> items = line.split(";");
+            QList<QString> items = line.split(QtDataSource::CSV_DELIMITER);
 
             for (size_t i = 0; i < items.count(); i++)
             {
-                if (i > 0 && i < 4)
+                if (i > 0 && i < (QtDataSource::COLUMN_COUNT + 1))
                 {
                     keywords[i-1] =  items[i];
                 }
@@ -80,27 +80,27 @@ QList<QString>* QtCsvFileReader::GetCategoryList() const
     return const_cast<QList<QString>*>(&m_foundCategories);
 }
 
-QString QtCsvFileReader::GetKeywordForCategory(int nrRow, int nrColumn, const QString& category) const
+QString QtCsvFileReader::GetKeywordForCategory(int rowNumber, int columnNumber, const QString& category) const
 {
-    std::pair<std::multimap<QString, QList<QString>>::iterator, std::multimap<QString, QList<QString>>::iterator> ret;
+    std::pair<std::multimap<QString, QList<QString>>::iterator, std::multimap<QString, QList<QString>>::iterator> categoryRange;
 
-    ret = QtDataSource::GetDataModelCategorization()->equal_range(category);
-    int row{ 0 };
-    QString resString{};
+    categoryRange = QtDataSource::GetDataModelCategorization()->equal_range(category);
+    int currentRow{ 0 };
+    QString resultString{};
 
-    for (std::multimap<QString, QList<QString>>::iterator it = ret.first; it != ret.second; row++)
+    for (std::multimap<QString, QList<QString>>::iterator iterator = categoryRange.first; iterator != categoryRange.second; currentRow++)
     {
-        if (row == nrRow)
+        if (currentRow == rowNumber)
         {
-            resString = it->second[nrColumn];
+            resultString = iterator->second[columnNumber];
             break;
         }
         else
         {
-            ++it;            
-        }               
+            ++iterator;
+        }
     }
-    return resString;
+    return resultString;
 }
 
 QString QtCsvFileReader::GetPathToCsvFile() const

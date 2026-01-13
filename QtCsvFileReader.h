@@ -5,7 +5,8 @@
 #include <QTextStream>
 #include <QDebug>
 #include <QStandardItemModel>
-
+#include <QList>
+#include <QString>
 #include "QtDataSource.h"
 
 
@@ -20,7 +21,7 @@ public:
 	bool FeedDataModels();
 	int GetRowsCountForCategory(const QString& category) const;
 	QList<QString>* GetCategoryList() const;
-	QString GetKeywordForCategory(int nrRow, int nrColumn, const QString& category) const;
+	QString GetKeywordForCategory(int rowNumber, int columnNumber, const QString& category) const;
 	QString GetPathToCsvFile() const;
 
 private:

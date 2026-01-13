@@ -25,13 +25,13 @@ public:
 public slots:
 	void on_pushButton_ExportCSV_pressed();
 
-	void ReactOnCurrentBeneficiary(const QModelIndex&, const QModelIndex&);
-	void ReactOnCurrentReason4Payment(const QModelIndex&, const QModelIndex&);
-	void ReactOnCurrentBookingText(const QModelIndex&, const QModelIndex&);
+	void ReactOnCurrentBeneficiary(const QModelIndex& current, const QModelIndex& previous);
+	void ReactOnCurrentReason4Payment(const QModelIndex& current, const QModelIndex& previous);
+	void ReactOnCurrentBookingText(const QModelIndex& current, const QModelIndex& previous);
 
-	void ReactOnActivatedBeneficiary(const QModelIndex&);
-	void ReactOnActivatedReason4Payment(const QModelIndex&);
-	void ReactOnActivatedBookingText(const QModelIndex&);
+	void ReactOnActivatedBeneficiary(const QModelIndex& index);
+	void ReactOnActivatedReason4Payment(const QModelIndex& index);
+	void ReactOnActivatedBookingText(const QModelIndex& index);
 
 private slots:
 	void on_pushButton_SetCategory_pressed();
@@ -63,7 +63,7 @@ private:
 	QItemSelectionModel* m_selectionModelBookingText;
 
 	int FindMaxSizeOfHeaderLists();
-	void HandleListEdit(QListView* listView, QStringList& list, const QModelIndex& prev);
+	void HandleListEdit(QListView* listView, QStringList& list, const QModelIndex& previous);
 	void HandleListActivation(QListView* listView, const QModelIndex& index);
 
 };

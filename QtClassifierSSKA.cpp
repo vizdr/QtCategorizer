@@ -30,20 +30,20 @@ void QtClassifierSSKA::SetSlots()
             this, &QtClassifierSSKA::OnDataChanged);
 }
 
-void QtClassifierSSKA::ReactOnCurrent(const QModelIndex& curr, const QModelIndex& prev)
+void QtClassifierSSKA::ReactOnCurrent(const QModelIndex& current, const QModelIndex& previous)
 {
     QVariant previousCategory{};
     //  prevent edit category in treeview
-    QVariant currentCategory = curr.parent().isValid() ? curr.parent().data() : curr.data();
-    if (prev.isValid())
+    QVariant currentCategory = current.parent().isValid() ? current.parent().data() : current.data();
+    if (previous.isValid())
     {
-        previousCategory = prev.parent().isValid() ? prev.parent().data() : prev.data();
+        previousCategory = previous.parent().isValid() ? previous.parent().data() : previous.data();
     }
     else
     {
         previousCategory = currentCategory;
     }
-    if (!curr.parent().isValid())
+    if (!current.parent().isValid())
     {
         ui.treeView1->setEditTriggers(QAbstractItemView::NoEditTriggers);
     }
@@ -55,22 +55,22 @@ void QtClassifierSSKA::ReactOnCurrent(const QModelIndex& curr, const QModelIndex
     m_addEditForm.SetCurrentCategory(currentCategory.toString());
 
     // Replace edited keyword if category found and further item selected without pressing of key enter
-    m_itemAfterEdit = ui.treeView1->model()->data(prev).toString();
-    if ((m_itemAfterEdit != m_itemBeforeEdit) && (m_isEditing) && (prev.parent().isValid()))
+    m_itemAfterEdit = ui.treeView1->model()->data(previous).toString();
+    if ((m_itemAfterEdit != m_itemBeforeEdit) && (m_isEditing) && (previous.parent().isValid()))
     {
-        m_addEditForm.SetEditedData(m_itemBeforeEdit, m_itemAfterEdit, previousCategory.toString(), prev.row(), prev.column());
+        m_addEditForm.SetEditedData(m_itemBeforeEdit, m_itemAfterEdit, previousCategory.toString(), previous.row(), previous.column());
         statusBarLabel->setText("Edited: Category:" + previousCategory.toString() + " before: " + m_itemBeforeEdit +" after: " + m_itemAfterEdit);
         m_isEditing = false;
     }
-    else if ((m_itemAfterEdit != m_itemBeforeEdit) && (!prev.parent().isValid()))
-    {        
+    else if ((m_itemAfterEdit != m_itemBeforeEdit) && (!previous.parent().isValid()))
+    {
         statusBarLabel->setText("To update or add Category press Add Edit Category to open new dialog!");
     }
 }
 
-void QtClassifierSSKA::ReactOnActivated(const QModelIndex& in)
+void QtClassifierSSKA::ReactOnActivated(const QModelIndex& index)
 {
-    m_itemBeforeEdit = ui.treeView1->model()->data(in).toString();
+    m_itemBeforeEdit = ui.treeView1->model()->data(index).toString();
     m_isEditing = true;
 }
 
@@ -130,27 +130,27 @@ void QtClassifierSSKA::traverseModel(const QAbstractItemModel* model, const QMod
     QString keywords = "";
     for (int row = 0; row < rowCount; ++row)
     {
-        for (int col = 0; col < 3; col++)
+        for (int col = 0; col < QtDataSource::COLUMN_COUNT; col++)
         {
-            QModelIndex index = model->index(row, col, parent); // usually column 0 for trees
+            QModelIndex index = model->index(row, col, parent);
             if (index.isValid())
             {
-                // Print with indentation for tree structure with 3 columns
+                // Print with indentation for tree structure
                 QString indent(depth * 2, ' ');
 
-                if (depth == 0 && col == 0)
+                if (depth == 0 && col == QtDataSource::COL_BENEFICIARY)
                 {
                     qDebug() << indent << "Row:" << row << "Data:" << model->data(index).toString();
                 }
 
-                if (col < 3 && depth > 0)
+                if (col < QtDataSource::COLUMN_COUNT && depth > 0)
                 {
                     keywords += (model->data(index).toString());
-                    if (col < 2)
+                    if (col < QtDataSource::COL_BOOKING_TEXT)
                     {
                         keywords += '|';
-                    }                   
-                   if (col == 2)
+                    }
+                   if (col == QtDataSource::COL_BOOKING_TEXT)
                     {
                         qDebug() << indent << "Row:" << row << "Data:" << keywords;
                         keywords = "";
@@ -167,21 +167,21 @@ void QtClassifierSSKA::InitializeTreeViewModel(const QtCsvFileReader& reader)
 {
     QList<QString>* categoryList = reader.GetCategoryList();
     int categoriesCount = categoryList->count();
-    m_ptrTreeViewModel = new QStandardItemModel(categoriesCount, 3);    
+    m_ptrTreeViewModel = new QStandardItemModel(categoriesCount, QtDataSource::COLUMN_COUNT);
 
-    for (int nTopRow = 0; nTopRow < categoriesCount; ++nTopRow)
+    for (int categoryRow = 0; categoryRow < categoriesCount; ++categoryRow)
     {
-        QModelIndex  index = m_ptrTreeViewModel->index(nTopRow, 0);
-        QString categoryToInsert = categoryList->at(nTopRow);
+        QModelIndex  index = m_ptrTreeViewModel->index(categoryRow, 0);
+        QString categoryToInsert = categoryList->at(categoryRow);
         m_ptrTreeViewModel->setData(index, categoryToInsert);
         m_ptrTreeViewModel->insertRows(0, reader.GetRowsCountForCategory(categoryToInsert), index);
-        m_ptrTreeViewModel->insertColumns(0, 3, index);
-        for (int nRow = 0; nRow < reader.GetRowsCountForCategory(categoryToInsert); ++nRow)
+        m_ptrTreeViewModel->insertColumns(0, QtDataSource::COLUMN_COUNT, index);
+        for (int row = 0; row < reader.GetRowsCountForCategory(categoryToInsert); ++row)
         {
-            for (int nCol = 0; nCol < 3; ++nCol)
+            for (int col = 0; col < QtDataSource::COLUMN_COUNT; ++col)
             {
-                QString keyword = reader.GetKeywordForCategory(nRow, nCol, categoryToInsert);
-                m_ptrTreeViewModel->setData(m_ptrTreeViewModel->index(nRow, nCol, index), keyword);
+                QString keyword = reader.GetKeywordForCategory(row, col, categoryToInsert);
+                m_ptrTreeViewModel->setData(m_ptrTreeViewModel->index(row, col, index), keyword);
             }
         }
     }
