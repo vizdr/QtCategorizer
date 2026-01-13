@@ -6,6 +6,8 @@
 #include "ui_QtAddEditCategory.h"
 #include <QtWidgets/QMainWindow>
 #include <QStringListModel>
+#include <QMessageBox>
+#include <QDebug>
 
 #include "QtDataSource.h"
 
@@ -14,11 +16,11 @@ class QtAddEditCategory : public QWidget
 	Q_OBJECT
 
 public:
-	QtAddEditCategory(QWidget *parent = Q_NULLPTR, std::multimap<QString, QList<QString>>* categorizationPtr = QtDataSource::GetDataModelCategorization(), QString pathToResultedCSVFile = "");
+	QtAddEditCategory(QWidget *parent = Q_NULLPTR, std::multimap<QString, QList<QString>>* categorizationPtr = QtDataSource::GetDataModelCategorization(), const QString& pathToResultedCSVFile = "");
 	~QtAddEditCategory();
 
-	void SetCurrentCategory(QString currCategory);
-	void SetEditedData(QString before, QString after, QString categoryBefore, int row, int col);
+	void SetCurrentCategory(const QString& currCategory);
+	void SetEditedData(const QString& before, const QString& after, const QString& categoryBefore, int row, int col);
 
 public slots:
 	void on_pushButton_ExportCSV_pressed();
@@ -61,5 +63,7 @@ private:
 	QItemSelectionModel* m_selectionModelBookingText;
 
 	int FindMaxSizeOfHeaderLists();
-	
+	void HandleListEdit(QListView* listView, QStringList& list, const QModelIndex& prev);
+	void HandleListActivation(QListView* listView, const QModelIndex& index);
+
 };

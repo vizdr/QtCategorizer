@@ -6,9 +6,9 @@ bool KeyEnterReceiver::eventFilter(QObject* obj, QEvent* event)
     if (event->type() == QEvent::KeyPress) {
         QKeyEvent* key = static_cast<QKeyEvent*>(event);
         if ((key->key() == Qt::Key_Enter) || (key->key() == Qt::Key_Return)) {
-            //Enter or return was pressed
+            // Enter or return was pressed
             emit notifyEnter();
-            const char* name = obj->metaObject()->className();
+            // unused in production const char* name = obj->metaObject()->className();
         }
         else {
             return QObject::eventFilter(obj, event);

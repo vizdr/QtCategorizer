@@ -23,10 +23,9 @@ public:
 
 private:
 
-	QtDataSource(QObject* parent, QString m_pathToInputCsvFile = QApplication::applicationDirPath() + "/Categorization.csv", QString pathToOutputCsvFile = QApplication::applicationDirPath() + "/CategorizationUpdated.csv");
-	static QtDataSource* s_Instance;
+	QtDataSource(QObject* parent, const QString& pathToInputCsvFile = QApplication::applicationDirPath() + "/Categorization.csv", const QString& pathToOutputCsvFile = QApplication::applicationDirPath() + "/CategorizationUpdated.csv");
 	QString m_pathToInputCsvFile;
 	QString m_pathToOutputCsvFile;
 	static std::multimap<QString, QList<QString>> s_Categorization;
-	
+
 };

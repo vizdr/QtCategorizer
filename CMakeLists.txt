@@ -38,13 +38,8 @@ set(UIS
 	QtClassifierSSKA.ui
 )
 
-set(GENERATED
-	
-)
-
 set(RESOURCES
 	QtClassifierSSKA.qrc
-	
 )
 
 # Visual Studio filters
@@ -52,117 +47,40 @@ source_group("Source Files" FILES ${SOURCES})
 source_group("Header Files" FILES ${HEADERS})
 source_group("UI Files" FILES ${UIS})
 source_group("Resource Files" FILES ${RESOURCES})
-source_group("Generated Files" FILES ${GENERATED} )
 
-
-
-# Debug DLLs (if they exist, often they don't: Qt5Cored.dll etc.)
-set(QT_DLLS_DEBUG
-    Qt5Cored.dll
-    Qt5Guid.dll
-    Qt5Widgetsd.dll
-)
-
-# Release DLLs
-set(QT_DLLS_RELEASE
-    Qt5Core.dll
-    Qt5Gui.dll
-    Qt5Widgets.dll
-)
-
-set(QT_DLLS
-    Qt5Cored.dll
-    Qt5Guid.dll
-    Qt5Widgetsd.dll
-)
-
-# Qt installation path!
-set(QT_BIN_DIR "C:/Qt/5.15.2/msvc2019_64/bin")
-# Set the base Qt install path
-set(QT_BASE "C:/Qt/5.15.2/msvc2019_64")
-# Define Qt bin and plugin paths for both Debug and Release
-set(QT_BIN_DEBUG    "${QT_BASE}/bin")  # If debug DLLs are in a different folder, adjust
-set(QT_BIN_RELEASE  "${QT_BASE}/bin")
-set(QT_PLUGIN_PATH  "${QT_BASE}/plugins/platforms")
-
-# Helper macro to copy selected DLLs and qwindows plugin
-function(copy_qt_dependencies TARGET CONFIG)
-    if(${CONFIG} STREQUAL "Debug")
-        set(QT_BIN "${QT_BIN_DEBUG}")
-        set(QT_DLLS "${QT_DLLS_DEBUG}")
-    else()
-        set(QT_BIN "${QT_BIN_RELEASE}")
-        set(QT_DLLS "${QT_DLLS_RELEASE}")
-    endif()
-
-    # Copy core Qt DLLs
-    foreach(dll ${QT_DLLS})
-        add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different
-                "${QT_BIN}/${dll}"
-                "$<TARGET_FILE_DIR:${PROJECT_NAME}>"
-            COMMENT "Copying ${dll} to output directory for ${CONFIG} build"
-        )
-    endforeach()
-
-    # Ensure platforms folder exists
-    add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E make_directory
-                "$<TARGET_FILE_DIR:${PROJECT_NAME}>/platforms"
-    )
-
-    # Copy platform plugin (qwindows.dll)
-	if(${CONFIG} STREQUAL "Debug")
-		add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
-			COMMAND ${CMAKE_COMMAND} -E copy_if_different
-					"${QT_PLUGIN_PATH}/qwindowsd.dll"
-					"$<TARGET_FILE_DIR:${PROJECT_NAME}>/platforms/"
-			COMMENT "Copying qwindowsd.dll to platforms folder"
-		)
-	else()
-		add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
-			COMMAND ${CMAKE_COMMAND} -E copy_if_different
-					"${QT_PLUGIN_PATH}/qwindows.dll"
-					"$<TARGET_FILE_DIR:${PROJECT_NAME}>/platforms/"
-			COMMENT "Copying qwindows.dll to platforms folder"
-		)
-	endif()
-endfunction()
 
 
 add_executable(Categorizer
 	IconSSKAsmall.ico
-	${HEADERS} ${SOURCES} ${GENERATED} ${RESOURCES} ${UIS} 
+	${HEADERS} ${SOURCES} ${RESOURCES} ${UIS}
 )
 
 target_link_libraries(Categorizer Qt5::Widgets)
 
-# Add post-build command to copy the DLLs
+# ---------- Qt Deployment ----------
+# Get Qt installation directory from imported targets
+get_target_property(QMAKE_EXECUTABLE Qt5::qmake IMPORTED_LOCATION)
+get_filename_component(QT_BIN_DIR "${QMAKE_EXECUTABLE}" DIRECTORY)
 
-# Let universal copy of dlls
-add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
-   COMMAND "C:/Qt/5.15.2/msvc2019_64/bin/windeployqt.exe"
-           "$<TARGET_FILE:${PROJECT_NAME}>"
+# Find windeployqt executable
+find_program(WINDEPLOYQT_EXECUTABLE
+    NAMES windeployqt
+    HINTS "${QT_BIN_DIR}"
+    DOC "Path to windeployqt executable"
 )
 
-
-# Call for both configurations, redundant if windeployqt is called
-if($<CONFIG> STREQUAL "Debug")
-	copy_qt_dependencies(Categorizer Debug)
-else()	
-	copy_qt_dependencies(Categorizer Release)
+if(NOT WINDEPLOYQT_EXECUTABLE)
+    message(WARNING "windeployqt not found. Qt DLLs must be deployed manually.")
+else()
+    # Deploy Qt dependencies automatically after build
+    # windeployqt automatically detects Debug/Release and copies all required DLLs and plugins
+    add_custom_command(TARGET Categorizer POST_BUILD
+        COMMAND "${WINDEPLOYQT_EXECUTABLE}"
+                --verbose 1
+                "$<TARGET_FILE:Categorizer>"
+        COMMENT "Deploying Qt dependencies with windeployqt"
+    )
 endif()
-
-# simple example for test cmake paths
-
-# set(QT_DLL_DIR "C:/Qt/5.15.2/msvc2019_64/bin")
-# foreach(dll ${QT_DLLS})
-    # add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
-        # COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            # "${QT_DLL_DIR}\\${dll}"
-            # "$<TARGET_FILE_DIR:${PROJECT_NAME}>"
-    # )
-# endforeach()
 
 # ---------- Tests ----------
 add_subdirectory(tests)

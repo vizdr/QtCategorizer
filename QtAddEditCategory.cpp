@@ -1,6 +1,6 @@
 #include "QtAddEditCategory.h"
 
-QtAddEditCategory::QtAddEditCategory(QWidget *parent, std::multimap<QString, QList<QString>>* categorizationPtr, QString pathToResultedCSVFile)
+QtAddEditCategory::QtAddEditCategory(QWidget *parent, std::multimap<QString, QList<QString>>* categorizationPtr, const QString& pathToResultedCSVFile)
 	: QWidget(parent)
 	, m_BeneficiaryList{}
 	, m_Reason4PaymentList{}
@@ -29,20 +29,26 @@ QtAddEditCategory::QtAddEditCategory(QWidget *parent, std::multimap<QString, QLi
 	m_selectionModelReason4Payment = ui.listView_Reason4Payment->selectionModel();
 	m_selectionModelBookingText = ui.listView_BookingText->selectionModel();
 
-	QObject::connect(m_selectionModelBeneficiary, SIGNAL(currentChanged(const QModelIndex&, const QModelIndex&)), this, SLOT(ReactOnCurrentBeneficiary(const QModelIndex&, const QModelIndex&)));
-	QObject::connect(m_selectionModelReason4Payment, SIGNAL(currentChanged(const QModelIndex&, const QModelIndex&)), this, SLOT(ReactOnCurrentReason4Payment(const QModelIndex&, const QModelIndex&)));
-	QObject::connect(m_selectionModelBookingText, SIGNAL(currentChanged(const QModelIndex&, const QModelIndex&)), this, SLOT(ReactOnCurrentBookingText(const QModelIndex&, const QModelIndex&)));
+	connect(m_selectionModelBeneficiary, &QItemSelectionModel::currentChanged,
+	        this, &QtAddEditCategory::ReactOnCurrentBeneficiary);
+	connect(m_selectionModelReason4Payment, &QItemSelectionModel::currentChanged,
+	        this, &QtAddEditCategory::ReactOnCurrentReason4Payment);
+	connect(m_selectionModelBookingText, &QItemSelectionModel::currentChanged,
+	        this, &QtAddEditCategory::ReactOnCurrentBookingText);
 
-	QObject::connect(ui.listView_Beneficiary, SIGNAL(doubleClicked(const QModelIndex&)), this, SLOT(ReactOnActivatedBeneficiary(const QModelIndex&)));
-	QObject::connect(ui.listView_Reason4Payment, SIGNAL(doubleClicked(const QModelIndex&)), this, SLOT(ReactOnActivatedReason4Payment(const QModelIndex&)));
-	QObject::connect(ui.listView_BookingText, SIGNAL(doubleClicked(const QModelIndex&)), this, SLOT(ReactOnActivatedBookingText(const QModelIndex&)));
+	connect(ui.listView_Beneficiary, &QListView::doubleClicked,
+	        this, &QtAddEditCategory::ReactOnActivatedBeneficiary);
+	connect(ui.listView_Reason4Payment, &QListView::doubleClicked,
+	        this, &QtAddEditCategory::ReactOnActivatedReason4Payment);
+	connect(ui.listView_BookingText, &QListView::doubleClicked,
+	        this, &QtAddEditCategory::ReactOnActivatedBookingText);
 }
 
 QtAddEditCategory::~QtAddEditCategory()
 {
 }
 
-void QtAddEditCategory::SetCurrentCategory(QString currCategory)
+void QtAddEditCategory::SetCurrentCategory(const QString& currCategory)
 {
 	if (currCategory != m_CurrentCategory)
 	{
@@ -62,10 +68,6 @@ void QtAddEditCategory::SetCurrentCategory(QString currCategory)
 			m_BeneficiaryList.append(it->second[0]);
 			m_Reason4PaymentList.append(it->second[1]);
 			m_BookingTextList.append(it->second[2]);
-
-			//m_BeneficiaryListModel.stringList().append(it->second[0]);  // does not work: the entries are not visible
-			//m_Reason4PaymentListModel.stringList().append(it->second[1]);
-			//m_BookingTextListModel.stringList().append(it->second[2]);
 		}
 		m_BeneficiaryListModel.setStringList(m_BeneficiaryList);
 		m_Reason4PaymentListModel.setStringList(m_Reason4PaymentList);
@@ -73,7 +75,7 @@ void QtAddEditCategory::SetCurrentCategory(QString currCategory)
 	}	
 }
 
-void QtAddEditCategory::SetEditedData(QString before, QString after, QString categoryBefore, int row, int col)
+void QtAddEditCategory::SetEditedData(const QString& before, const QString& after, const QString& categoryBefore, int row, int col)
 {
 	std::pair<std::multimap<QString, QList<QString>>::iterator, std::multimap<QString, QList<QString>>::iterator> mmapDataModelCurrentCategory;
 	mmapDataModelCurrentCategory = QtDataSource::GetDataModelCategorization()->equal_range(categoryBefore);
@@ -88,80 +90,88 @@ void QtAddEditCategory::SetEditedData(QString before, QString after, QString cat
 	}
 
 	// update items in AddEdit form
-	int index = m_BeneficiaryList.indexOf(before);
+	int index = -1;
 	switch (col)
 	{
 	case 0:
-		{ m_BeneficiaryList.replace(index, after); m_BeneficiaryListModel.setStringList(m_BeneficiaryList); }
+		index = m_BeneficiaryList.indexOf(before);
+		if (index >= 0)
+		{
+			m_BeneficiaryList.replace(index, after);
+			m_BeneficiaryListModel.setStringList(m_BeneficiaryList);
+		}
 		break;
 	case 1:
-		{ index = m_Reason4PaymentList.indexOf(before); m_Reason4PaymentList.replace(index, after); m_Reason4PaymentListModel.setStringList(m_Reason4PaymentList); }
+		index = m_Reason4PaymentList.indexOf(before);
+		if (index >= 0)
+		{
+			m_Reason4PaymentList.replace(index, after);
+			m_Reason4PaymentListModel.setStringList(m_Reason4PaymentList);
+		}
 		break;
 	case 2:
-		{ index = m_BookingTextList.indexOf(before); m_BookingTextList.replace(index, after); m_BookingTextListModel.setStringList(m_BookingTextList); }
+		index = m_BookingTextList.indexOf(before);
+		if (index >= 0)
+		{
+			m_BookingTextList.replace(index, after);
+			m_BookingTextListModel.setStringList(m_BookingTextList);
+		}
+		break;
 	default:
 		break;
 	}
 }
 
-void QtAddEditCategory::ReactOnCurrentBeneficiary(const QModelIndex& curr, const QModelIndex& prev)
+// Helper method to handle list editing (reduces code duplication)
+void QtAddEditCategory::HandleListEdit(QListView* listView, QStringList& list, const QModelIndex& prev)
 {
-	QString current = ui.listView_Beneficiary->model()->data(prev).toString();
+	QString current = listView->model()->data(prev).toString();
 	if ((current != m_beforeEdit) && m_isEditing)
 	{
-		m_BeneficiaryList.removeAll(m_beforeEdit);
+		list.removeAll(m_beforeEdit);
 		if (!current.isNull() && !current.isEmpty())
 		{
-			m_BeneficiaryList.append(current);
-		}			
+			list.append(current);
+		}
 		m_isEditing = false;
 	}
+}
+
+// Helper method to handle list activation (reduces code duplication)
+void QtAddEditCategory::HandleListActivation(QListView* listView, const QModelIndex& index)
+{
+	m_beforeEdit = listView->model()->data(index).toString();
+	m_isEditing = true;
+}
+
+void QtAddEditCategory::ReactOnCurrentBeneficiary(const QModelIndex& curr, const QModelIndex& prev)
+{
+	HandleListEdit(ui.listView_Beneficiary, m_BeneficiaryList, prev);
 }
 
 void QtAddEditCategory::ReactOnCurrentReason4Payment(const QModelIndex& curr, const QModelIndex& prev)
 {
-	QString current = ui.listView_Reason4Payment->model()->data(prev).toString();
-	if ((current != m_beforeEdit) && m_isEditing)
-	{
-		m_Reason4PaymentList.removeAll(m_beforeEdit);
-		if (!current.isNull() && !current.isEmpty())
-		{
-			m_Reason4PaymentList.append(current);
-		}			
-		m_isEditing = false;
-	}
+	HandleListEdit(ui.listView_Reason4Payment, m_Reason4PaymentList, prev);
 }
 
 void QtAddEditCategory::ReactOnCurrentBookingText(const QModelIndex& curr, const QModelIndex& prev)
 {
-	QString current = ui.listView_BookingText->model()->data(prev).toString();
-	if ((current != m_beforeEdit) && m_isEditing)
-	{
-		m_BookingTextList.removeAll(m_beforeEdit);
-		if (!current.isNull() && !current.isEmpty())
-		{
-			m_BookingTextList.append(current);
-		}			
-		m_isEditing = false;
-	}
+	HandleListEdit(ui.listView_BookingText, m_BookingTextList, prev);
 }
 
 void QtAddEditCategory::ReactOnActivatedBeneficiary(const QModelIndex& in)
 {
-	m_beforeEdit = ui.listView_Beneficiary->model()->data(in).toString();
-	m_isEditing = true;
+	HandleListActivation(ui.listView_Beneficiary, in);
 }
 
-void QtAddEditCategory::ReactOnActivatedReason4Payment(const QModelIndex& in )
+void QtAddEditCategory::ReactOnActivatedReason4Payment(const QModelIndex& in)
 {
-	m_beforeEdit = ui.listView_Reason4Payment->model()->data(in).toString();
-	m_isEditing = true;
+	HandleListActivation(ui.listView_Reason4Payment, in);
 }
 
-void QtAddEditCategory::ReactOnActivatedBookingText(const QModelIndex& in )
+void QtAddEditCategory::ReactOnActivatedBookingText(const QModelIndex& in)
 {
-	m_beforeEdit = ui.listView_BookingText->model()->data(in).toString();
-	m_isEditing = true;
+	HandleListActivation(ui.listView_BookingText, in);
 }
 
 void QtAddEditCategory::on_pushButton_Beneficiary_pressed()
@@ -218,9 +228,9 @@ void QtAddEditCategory::on_pushButton_Save_pressed()
 	
 	// Introduce changes into categorization source
 	int maxNumberOfKeywords{ FindMaxSizeOfHeaderLists() };
-	uint numberOfBeneficiaryKeywords = m_BeneficiaryListModel.stringList().count();        // m_BeneficiaryList.count();
-	uint numberOfReason4PaymentKeywords = m_Reason4PaymentListModel.stringList().count();  // m_Reason4PaymentList.count();
-	uint numberOfBookingTextKeywords = m_BookingTextListModel.stringList().count();        // m_BookingTextList.count();
+	uint numberOfBeneficiaryKeywords = m_BeneficiaryListModel.stringList().count();
+	uint numberOfReason4PaymentKeywords = m_Reason4PaymentListModel.stringList().count();
+	uint numberOfBookingTextKeywords = m_BookingTextListModel.stringList().count();
 	
 	m_CategorizationPtr->erase(m_CurrentCategory);
 	for (int i = 0; i < maxNumberOfKeywords; i++)
@@ -233,15 +243,16 @@ void QtAddEditCategory::on_pushButton_Save_pressed()
 
 void QtAddEditCategory::on_pushButton_ExportCSV_pressed()
 {
-	/* QString path2{ "C://Users//Vladimir//source//repos//QtClassifcatorSSKA//x64//Debug//CategorizationUpdated.csv" };*/
 	QtAddEditCategory::on_pushButton_Save_pressed();
 
 	QFile file(QtDataSource::GetInstance()->GetPathToOutputCsvFile());
-	if (!file.open(QIODevice::Append | QIODevice::Text))
+	if (!file.open(QIODevice::WriteOnly | QIODevice::Text | QIODevice::Truncate))
 	{
-		exit(-1);
+		qWarning() << "Failed to open file for writing:" << QtDataSource::GetInstance()->GetPathToOutputCsvFile();
+		QMessageBox::critical(this, "Export Failed",
+			QString("Could not open file for writing:\n%1").arg(QtDataSource::GetInstance()->GetPathToOutputCsvFile()));
+		return;
 	}
-	file.resize(0);
 	QTextStream stream( &file );
 	// get categorization strings
 	stream << QtDataSource::s_CsvHeaders;

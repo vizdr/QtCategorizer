@@ -16,18 +16,18 @@ void QtClassifierSSKA::SetTreeView1Model(QStandardItemModel* model)
 
 
 void QtClassifierSSKA::SetSlots()
-{          
-    // reserved example: QObject::connect(m_ptrSelectionModel, SIGNAL(selectionChanged(const QItemSelection&, const QItemSelection&)), this, SLOT(ReactOnSelection(const QItemSelection&, const QItemSelection&)));
+{
+    connect(m_ptrSelectionModel, &QItemSelectionModel::currentChanged,
+            this, &QtClassifierSSKA::ReactOnCurrent);
+    connect(ui.treeView1, &QTreeView::doubleClicked,
+            this, &QtClassifierSSKA::ReactOnActivated);
 
-    QObject::connect(m_ptrSelectionModel, SIGNAL(currentChanged(const QModelIndex&, const QModelIndex&)), this, SLOT(ReactOnCurrent(const QModelIndex&, const QModelIndex&)));
-    QObject::connect(ui.treeView1, SIGNAL(doubleClicked(const QModelIndex&)), this, SLOT(ReactOnActivated(const QModelIndex&)));
+    // reserved example, only for debug, the press of Enter key is handled by EditTrigger
+    connect(m_key, &KeyEnterReceiver::notifyEnter,
+            this, &QtClassifierSSKA::OnEnterPressed);
 
-    // reserved example, only for debug, the press of Enter key is hundled by Edittrigger 
-    QObject::connect(this->m_key, SIGNAL(notifyEnter()), this, SLOT(OnEnterPressed()));
-
-    QObject::connect(m_ptrTreeViewModel, SIGNAL(dataChanged(const QModelIndex&, const QModelIndex&)), this, SLOT(OnDataChanged(const QModelIndex&, const QModelIndex&)));
-
-    // Reserved example: QObject::connect(m_ptrSelectionModel, SIGNAL(modelChanged(QAbstractItemModel*)), this, SLOT(ReactOnSelectionModelChanged(QAbstractItemModel*)));
+    connect(m_ptrTreeViewModel, &QStandardItemModel::dataChanged,
+            this, &QtClassifierSSKA::OnDataChanged);
 }
 
 void QtClassifierSSKA::ReactOnCurrent(const QModelIndex& curr, const QModelIndex& prev)
@@ -97,22 +97,12 @@ QtClassifierSSKA::QtClassifierSSKA(QWidget *parent)
     ui.treeView1->installEventFilter(m_key);
 }
 
-// Reserved example of slots
-//void QtClassifcatorSSKA::ReactOnSelection(const QItemSelection& curr, const QItemSelection& prev)
-//{
-//    if (curr[0].isValid())
-//    {
-//        QModelIndexList cur = curr[0].indexes();
-//        QVariant first = cur[0].data();
-//        QVariant second = cur[1].data();
-//        QVariant third = cur[2].data();       
-//    }    
-//}
-// 
-//void QtClassifcatorSSKA::ReactOnSelectionModelChanged(QAbstractItemModel* selModel)
-//{
-//
-//}
+QtClassifierSSKA::~QtClassifierSSKA()
+{
+    delete m_key;
+    delete m_ptrTreeViewModel;
+    delete m_ptrSelectionModel;
+}
 
 // Reserved example, for debug only and does not affect on the current data-logic
 void QtClassifierSSKA::OnEnterPressed()
@@ -191,7 +181,6 @@ void QtClassifierSSKA::InitializeTreeViewModel(const QtCsvFileReader& reader)
             for (int nCol = 0; nCol < 3; ++nCol)
             {
                 QString keyword = reader.GetKeywordForCategory(nRow, nCol, categoryToInsert);
-                // To check current position: QString  strPos = QString("%1,%2").arg(nRow).arg(nCol);
                 m_ptrTreeViewModel->setData(m_ptrTreeViewModel->index(nRow, nCol, index), keyword);
             }
         }

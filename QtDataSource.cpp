@@ -1,12 +1,12 @@
 
 #include "QtDataSource.h"
 
-QtDataSource::QtDataSource(QObject *parent, QString pathToInputCsvFile, QString pathToOutputCsvFile)
+QtDataSource::QtDataSource(QObject *parent, const QString& pathToInputCsvFile, const QString& pathToOutputCsvFile)
 	: QObject(parent)
 	, m_pathToInputCsvFile{ pathToInputCsvFile }
 	, m_pathToOutputCsvFile{ pathToOutputCsvFile }
 {
-	
+
 }
 
 QtDataSource::~QtDataSource()
@@ -15,11 +15,8 @@ QtDataSource::~QtDataSource()
 
 QtDataSource* QtDataSource::GetInstance()
 {
-	if (!s_Instance )
-	{
-		s_Instance = new QtDataSource(nullptr);
-	}
-	return s_Instance;
+	static QtDataSource instance(nullptr);
+	return &instance;
 }
 
 std::multimap<QString, QList<QString>>* QtDataSource::GetDataModelCategorization()
@@ -41,4 +38,3 @@ QString QtDataSource::GetPathToOutputCsvFile() const
 std::multimap<QString, QList<QString>> QtDataSource::s_Categorization{ std::multimap<QString, QList<QString>>() };
 QStringList QtDataSource::s_Headers{ QStringList() << "Category/Beneficiary" << "PurposeOfPayment" << "BookingText" };
 QString QtDataSource::s_CsvHeaders{  "Category;Beneficiary;Reason4Payment;BookingText;\n" };
-QtDataSource* QtDataSource::s_Instance = 0;

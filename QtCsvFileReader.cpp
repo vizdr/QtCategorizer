@@ -1,26 +1,27 @@
 ﻿#include "QtCsvFileReader.h"
 
 
-QtCsvFileReader::QtCsvFileReader(QObject *parent, QString pathToCsvFile, QStandardItemModel* csvModel)
-	: QObject(parent)   
+QtCsvFileReader::QtCsvFileReader(QObject *parent, const QString& pathToCsvFile, QStandardItemModel* csvModel)
+	: QObject(parent)
     , m_pathToCsvFile{ pathToCsvFile }
-    , m_foundCategories{ new QList<QString>() }
+    , m_foundCategories{}
     , m_ptrDataModelCategorization{QtDataSource::GetDataModelCategorization() }
-{ 
+{
 }
 
 QtCsvFileReader::~QtCsvFileReader()
 {
 }
 
-void QtCsvFileReader::FeedDataModels() const
-{   
+bool QtCsvFileReader::FeedDataModels()
+{
      // Open the file from the resources. Instead of the file
      // Need to specify the path to your desired file
     QFile file(m_pathToCsvFile);
-    if (!file.open(QFile::ReadOnly | QFile::Text)) 
+    if (!file.open(QFile::ReadOnly | QFile::Text))
     {
-        qDebug() << "File not found:" << m_pathToCsvFile;
+        qWarning() << "Failed to open CSV file:" << m_pathToCsvFile;
+        return false;
     }
     else
     {
@@ -35,31 +36,24 @@ void QtCsvFileReader::FeedDataModels() const
         {
             QString line = in.readLine();
             QList<QString> keywords{"", "", ""};
-            // Adding to the model in line with the elements
-            QList<QStandardItem*> standardItemsList;
-            
+
             // consider that the line separated by semicolons into columns
             QList<QString> items = line.split(";");
-
-            for (QString item : items)
-            {
-                standardItemsList.append(new QStandardItem(item));
-            }
 
             for (size_t i = 0; i < items.count(); i++)
             {
                 if (i > 0 && i < 4)
                 {
                     keywords[i-1] =  items[i];
-                }                
+                }
             }
-            
-            newCategory = standardItemsList[0]->text();            
+
+            newCategory = items.count() > 0 ? items[0] : "";            
 
             if (currentCategory != newCategory)
             {
                 currentCategory = newCategory;
-                m_foundCategories->append(newCategory);
+                m_foundCategories.append(newCategory);
             }
            
             if (rowNumber > 0)
@@ -67,25 +61,26 @@ void QtCsvFileReader::FeedDataModels() const
                 std::pair<QString, QList<QString>> item = std::make_pair(newCategory, keywords);
                 m_ptrDataModelCategorization->emplace(item);
             }
-            rowNumber++;            
+            rowNumber++;
         }
         file.close();
     }
 
+    return true;
 }
 
 
-int QtCsvFileReader::GetRowsCountForCategory(QString category) const
+int QtCsvFileReader::GetRowsCountForCategory(const QString& category) const
 {
     return m_ptrDataModelCategorization->count(category);
 }
 
 QList<QString>* QtCsvFileReader::GetCategoryList() const
 {
-    return m_foundCategories;
+    return const_cast<QList<QString>*>(&m_foundCategories);
 }
 
-QString QtCsvFileReader::GetKeywordForCategory(int nrRow, int nrColumn,  QString category) const
+QString QtCsvFileReader::GetKeywordForCategory(int nrRow, int nrColumn, const QString& category) const
 {
     std::pair<std::multimap<QString, QList<QString>>::iterator, std::multimap<QString, QList<QString>>::iterator> ret;
 

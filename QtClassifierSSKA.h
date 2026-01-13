@@ -15,6 +15,7 @@ class QtClassifierSSKA : public QMainWindow
 public:
     KeyEnterReceiver* m_key;
     QtClassifierSSKA(QWidget *parent = Q_NULLPTR);
+    ~QtClassifierSSKA();
     void InitializeTreeViewModel(const QtCsvFileReader& reader);
     // tree model viewer for debug 
     void traverseModel(const QAbstractItemModel* model, const QModelIndex& parent = QModelIndex(), int depth = 0);
