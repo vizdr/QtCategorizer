@@ -1,0 +1,35 @@
+# Build output
+build/
+
+# IDE and tool files
+.vs/
+.claude/
+*.user
+*.suo
+*.ncb
+*.sdf
+*.opensdf
+*.opendb
+
+# Claude Code temp files and docs
+tmpclaude-*
+nul
+CLAUDE.md
+
+# Compiled objects
+*.obj
+*.o
+*.pdb
+*.ilk
+*.exp
+*.lib
+
+# Qt generated files
+moc_*.cpp
+ui_*.h
+qrc_*.cpp
+
+# OS files
+Thumbs.db
+desktop.ini
+.DS_Store

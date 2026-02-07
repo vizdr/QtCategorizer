@@ -56,6 +56,7 @@ add_executable(Categorizer
 )
 
 target_link_libraries(Categorizer Qt5::Widgets)
+target_compile_options(Categorizer PRIVATE /MP)
 
 # ---------- Qt Deployment ----------
 # Get Qt installation directory from imported targets

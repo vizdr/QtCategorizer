@@ -2,10 +2,12 @@
 set(TEST_SOURCES
 	tst_categorizer.cpp
 	../QtDataSource.cpp
+	../QtCsvFileReader.cpp
 )
 
 set(TEST_HEADERS
 	../QtDataSource.h
+	../QtCsvFileReader.h
 )
 
 # Visual Studio filters
